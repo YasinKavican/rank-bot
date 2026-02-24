@@ -3,7 +3,7 @@ const fetch = require("node-fetch");
 
 const app = express();
 
-const API_KEY = "RGAPI-f4a71d19-4825-4e4f-bacc-133561af3578";
+const API_KEY = process.env.API_KEY;
 const PUUID = "Lec3z1nS5m6IZJYpITsX-zfSiDJ3_UcOfexXQdgp50p78oY2yKCTpwq0xse79Ry5PhQw4Vw6eRa6AQ";
 
 app.get("/rank", async (req, res) => {
@@ -24,11 +24,19 @@ app.get("/rank", async (req, res) => {
       return res.send("Unranked");
     }
 
-    res.send(`🔥 ${solo.tier} ${solo.rank} (${solo.leaguePoints} LP)`);
+    const wins = solo.wins;
+    const losses = solo.losses;
+    const wr = Math.round((wins / (wins + losses)) * 100);
+
+    res.send(`🔥 ${solo.tier} ${solo.rank} ${solo.leaguePoints}LP | %${wr} WR (${wins}-${losses})`);
   } catch (err) {
     console.log(err);
     res.send("Hata oluştu");
   }
+});
+
+app.get("/", (req, res) => {
+  res.send("API çalışıyor knk 🚀");
 });
 
 const PORT = process.env.PORT || 3000;
